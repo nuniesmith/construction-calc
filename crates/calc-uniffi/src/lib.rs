@@ -386,12 +386,8 @@ fn into_core_event(ev: KeyEvent) -> CoreKeyEvent {
             }
             LengthFormat::Yards { precision } => CoreLengthFormat::Yards { precision },
             LengthFormat::Meters { precision } => CoreLengthFormat::Meters { precision },
-            LengthFormat::Centimeters { precision } => {
-                CoreLengthFormat::Centimeters { precision }
-            }
-            LengthFormat::Millimeters { precision } => {
-                CoreLengthFormat::Millimeters { precision }
-            }
+            LengthFormat::Centimeters { precision } => CoreLengthFormat::Centimeters { precision },
+            LengthFormat::Millimeters { precision } => CoreLengthFormat::Millimeters { precision },
         }),
         KeyEvent::ConvertArea { format } => CoreKeyEvent::ConvertArea(match format {
             AreaFormat::SquareInches { precision } => CoreAreaFormat::SquareInches { precision },

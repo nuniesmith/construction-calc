@@ -24,7 +24,7 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0"
     # Build number — overridden per-build by CI so each upload is unique.
     CURRENT_PROJECT_VERSION: "1"
     # Signing is injected by CI (empty locally → use Xcode automatic signing).
