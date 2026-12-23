@@ -54,6 +54,10 @@ struct PreferencesView: View {
                 Section {
                     Button("Reset to defaults", role: .destructive, action: resetDefaults)
                 }
+
+                Section {
+                    Link("Privacy policy", destination: URL(string: "https://github.com/nuniesmith/construction-calc/blob/main/docs/privacy.md")!)
+                }
             }
             .navigationTitle("Preferences")
             .navigationBarTitleDisplayMode(.inline)
