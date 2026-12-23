@@ -40,3 +40,6 @@ xcuserdata/
 .idea/
 *.swp
 .DS_Store
+
+# Local Amp portal registrations
+.amp/portals/*

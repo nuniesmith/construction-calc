@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+cd "$(dirname "$0")/.."
+echo '==> Rust toolchain and locked workspace dependencies'
+time {
+  if [[ ! -x "$HOME/.cargo/bin/rustup" ]]; then
+    curl --compressed -fsSL https://sh.rustup.rs | sh -s -- -y --default-toolchain none
+  fi
+  source "$HOME/.cargo/env"
+  # Running Cargo here activates rust-toolchain.toml, including the wasm target.
+  cargo fetch --locked
+}
+
+echo '==> wasm-pack'
+time {
+  if ! command -v wasm-pack >/dev/null; then
+    npm install --global --prefix "$HOME/.cargo" --no-audit --no-fund wasm-pack@0.15.2
+  fi
+  wasm-pack --version
+}
+
+echo '==> Frontend dependencies'
+cd frontend
+time {
+  # npm ci deletes node_modules even when the restored install is current.
+  stamp=node_modules/.orb-install
+  inputs=$(sha256sum package.json package-lock.json; node -v; npm -v)
+  if [[ ! -x node_modules/.bin/vite || ! -f $stamp || $(<"$stamp") != "$inputs" ]]; then
+    npm ci --no-audit --no-fund
+    printf '%s\n' "$inputs" > "$stamp"
+  fi
+}
+
+echo '==> Generate the WASM module and SvelteKit types'
+time npm run build:wasm
+time node_modules/.bin/svelte-kit sync
