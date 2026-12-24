@@ -60,22 +60,40 @@ struct ResultRow: View {
     }
 }
 
+/// Reads and writes field text with the region's decimal separator, as the
+/// decimal pad types it ("2,5" in Germany). Grouping stays off so "1,200" is
+/// rejected in a decimal-point region rather than misread.
+private let fieldNumberFormatter: NumberFormatter = {
+    let f = NumberFormatter()
+    f.locale = .autoupdatingCurrent
+    f.numberStyle = .decimal
+    f.usesGroupingSeparator = false
+    f.maximumFractionDigits = 3
+    return f
+}()
+
 /// Parse a field in its unit into meters (nil if blank/invalid/≤0).
 func meters(_ text: String, _ unit: LenUnit) -> Double? {
-    guard let v = Double(text), v > 0 else { return nil }
+    // An Arabic decimal pad types "٫" even though this English-only app gets an
+    // English-style locale; the formatter already reads the Arabic digits.
+    let entry = text.replacingOccurrences(of: "٫", with: fieldNumberFormatter.decimalSeparator)
+    guard let v = fieldNumberFormatter.number(from: entry)?.doubleValue, v > 0 else { return nil }
     return v * unit.toMeters
 }
 
-/// Format a number to at most 3 decimals, trimming trailing zeros (and a
-/// dangling decimal point) so a seeded field reads cleanly: 8 → "8", not
-/// "8.000".
+/// Format a number to at most 3 decimals so a seeded field reads cleanly
+/// (8 → "8", not "8.000") and parses back through `meters`.
 func trimmedNumber(_ v: Double) -> String {
-    var s = String(format: "%.3f", v)
-    if s.contains(".") {
-        while s.hasSuffix("0") { s.removeLast() }
-        if s.hasSuffix(".") { s.removeLast() }
-    }
-    return s
+    fieldNumberFormatter.string(from: NSNumber(value: v)) ?? ""
+}
+
+/// Round a material count up or down. Converting through meters can leave an
+/// exact count a hair off (14 ft → 13.999… ft), so a value within a relative
+/// 1e-8 of a whole number counts as that number.
+func wholeCount(_ v: Double, _ rule: FloatingPointRoundingRule) -> Int {
+    let nearest = v.rounded()
+    let isWhole = abs(v - nearest) <= 1e-8 * max(1, abs(v))
+    return Int(isWhole ? nearest : v.rounded(rule))
 }
 
 /// A share/copy row for an estimator's results — shown only once there's a

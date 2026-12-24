@@ -23,8 +23,8 @@ struct ConcreteCalcView: View {
         let ft3 = m3 * 35.3146667
         return "Concrete: "
             + String(format: "%.3f m³ · %.2f yd³ · %.1f ft³", m3, m3 * 1.307950619, ft3)
-            + " · 60 lb bags ≈ \(Int((ft3 / 0.45).rounded(.up)))"
-            + " · 80 lb bags ≈ \(Int((ft3 / 0.60).rounded(.up)))"
+            + " · 60 lb bags ≈ \(wholeCount(ft3 / 0.45, .up))"
+            + " · 80 lb bags ≈ \(wholeCount(ft3 / 0.60, .up))"
     }
 
     var body: some View {
@@ -40,8 +40,8 @@ struct ConcreteCalcView: View {
                     ResultRow("Cubic meters", String(format: "%.3f m³", m3))
                     ResultRow("Cubic yards", String(format: "%.2f yd³", m3 * 1.307950619))
                     ResultRow("Cubic feet", String(format: "%.1f ft³", m3 * 35.3146667))
-                    ResultRow("60 lb bags", "≈ \(Int((m3 * 35.3146667 / 0.45).rounded(.up)))")
-                    ResultRow("80 lb bags", "≈ \(Int((m3 * 35.3146667 / 0.60).rounded(.up)))")
+                    ResultRow("60 lb bags", "≈ \(wholeCount(m3 * 35.3146667 / 0.45, .up))")
+                    ResultRow("80 lb bags", "≈ \(wholeCount(m3 * 35.3146667 / 0.60, .up))")
                     ShareResultsRow(summary: summary)
                 } else {
                     Text("Enter length, width, and depth.").foregroundStyle(.secondary)
