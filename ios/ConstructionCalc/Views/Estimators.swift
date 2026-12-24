@@ -239,7 +239,7 @@ struct FramingCalcView: View {
 
     private var studs: Int? {
         guard let lm = meters(length, lengthUnit) else { return nil }
-        return Int(((lm / 0.0254) / Double(spacing)).rounded(.down)) + 2 // +1 end, +1 corner
+        return wholeCount((lm / 0.0254) / Double(spacing), .down) + 2 // +1 end, +1 corner
     }
     private var plateFeet: Double? {
         guard let lm = meters(length, lengthUnit) else { return nil }
@@ -247,7 +247,7 @@ struct FramingCalcView: View {
     }
     private var drywallSheets: Int? {
         guard let lm = meters(length, lengthUnit), let hm = meters(height, heightUnit) else { return nil }
-        return Int(((lm / 0.3048) * (hm / 0.3048) / 32.0).rounded(.up)) // 4×8 = 32 ft², one side
+        return wholeCount((lm / 0.3048) * (hm / 0.3048) / 32.0, .up) // 4×8 = 32 ft², one side
     }
 
     private var summary: String? {
@@ -303,8 +303,8 @@ struct RebarCalcView: View {
     private var result: (lengthwise: Int, widthwise: Int, total: Int, linFt: Double)? {
         guard let lm = meters(length, lengthUnit), let wm = meters(width, widthUnit) else { return nil }
         let lFt = lm / 0.3048, wFt = wm / 0.3048, sFt = Double(spacing) / 12.0
-        let acrossWidth = Int((wFt / sFt).rounded(.down)) + 1  // bars that run the length
-        let acrossLength = Int((lFt / sFt).rounded(.down)) + 1 // bars that run the width
+        let acrossWidth = wholeCount(wFt / sFt, .down) + 1  // bars that run the length
+        let acrossLength = wholeCount(lFt / sFt, .down) + 1 // bars that run the width
         let linFt = Double(acrossWidth) * lFt + Double(acrossLength) * wFt
         return (acrossWidth, acrossLength, acrossWidth + acrossLength, linFt)
     }
@@ -361,7 +361,7 @@ struct RoofingCalcView: View {
         guard let lm = meters(length, lengthUnit), let wm = meters(width, widthUnit) else { return nil }
         let roofFt2 = (lm / 0.3048) * (wm / 0.3048) * pitchFactor
         let squares = roofFt2 / 100.0
-        return (roofFt2, squares, Int((squares * 3.0).rounded(.up)))
+        return (roofFt2, squares, wholeCount(squares * 3.0, .up))
     }
 
     private var summary: String? {
